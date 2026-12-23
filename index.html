@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Testing Game</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    padding: 30px 20px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+h1 {
+    color: #243b55;
+}
+
+.info {
+    display: flex;
+    justify-content: space-around;
+    margin: 20px 0;
+    color: #2563eb;
+    font-weight: bold;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 10px;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+#numbers {
+    font-size: 30px;
+    font-weight: bold;
+    color: #2563eb;
+    margin: 25px 0;
+    overflow-wrap: anywhere;
+}
+
+#timer {
+    color: #e67e22;
+    font-weight: bold;
+}
+
+#inputs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 20px 0;
+}
+
+#inputs input {
+    width: 50px;
+    padding: 12px 5px;
+    font-size: 18px;
+    text-align: center;
+    border: 2px solid #2563eb;
+    border-radius: 7px;
+}
+
+#result {
+    font-size: 19px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🧠 Memory Testing Game</h1>
+    <p>Test Your Memory Power!</p>
+
+    <div class="info">
+        <span id="level">Level: 1</span>
+        <span id="count">Numbers: 5</span>
+    </div>
+
+    <button id="startBtn">Start Game</button>
+
+    <div id="gameArea" hidden>
+        <h2 id="message">Remember the numbers!</h2>
+
+        <div id="numbers"></div>
+        <p id="timer"></p>
+
+        <div id="answerArea" hidden>
+            <p>Enter the numbers in the same order:</p>
+
+            <div id="inputs"></div>
+
+            <button id="submitBtn">Submit Answer</button>
+        </div>
+    </div>
+
+    <h2 id="result"></h2>
+
+</div>
+
+<script>
+let level = 1;
+let numberCount = 5;
+let originalNumbers = [];
+let countdown;
+
+const startBtn = document.getElementById("startBtn");
+const gameArea = document.getElementById("gameArea");
+const numbers = document.getElementById("numbers");
+const message = document.getElementById("message");
+const timer = document.getElementById("timer");
+const answerArea = document.getElementById("answerArea");
+const inputs = document.getElementById("inputs");
+const result = document.getElementById("result");
+
+function updateLevel() {
+    document.getElementById("level").textContent =
+        "Level: " + level;
+
+    document.getElementById("count").textContent =
+        "Numbers: " + numberCount;
+}
+
+function startGame() {
+    clearInterval(countdown);
+
+    originalNumbers = [];
+
+    for (let i = 0; i < numberCount; i++) {
+        originalNumbers.push(Math.floor(Math.random() * 10));
+    }
+
+    result.textContent = "";
+    gameArea.hidden = false;
+    answerArea.hidden = true;
+    inputs.innerHTML = "";
+
+    message.textContent = "Remember these numbers!";
+    numbers.textContent = originalNumbers.join("   ");
+
+    startBtn.hidden = true;
+
+    let seconds = 5;
+    timer.textContent = "Time: " + seconds;
+
+    countdown = setInterval(function() {
+        seconds--;
+
+        if (seconds > 0) {
+            timer.textContent = "Time: " + seconds;
+        } else {
+            clearInterval(countdown);
+            showInputs();
+        }
+    }, 1000);
+}
+
+function showInputs() {
+    numbers.textContent = "";
+    timer.textContent = "";
+    message.textContent = "Enter the numbers!";
+    answerArea.hidden = false;
+
+    for (let i = 0; i < numberCount; i++) {
+        let input = document.createElement("input");
+
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.placeholder = i + 1;
+        input.id = "guess" + i;
+
+        inputs.appendChild(input);
+    }
+
+    document.getElementById("guess0").focus();
+}
+
+function checkAnswer() {
+    let correct = true;
+
+    for (let i = 0; i < numberCount; i++) {
+        let guess = document.getElementById("guess" + i).value;
+
+        if (guess.trim() === "") {
+            result.style.color = "red";
+            result.textContent = "Enter all numbers!";
+            return;
+        }
+
+        if (Number(guess) !== originalNumbers[i]) {
+            correct = false;
+        }
+    }
+
+    answerArea.hidden = true;
+
+    if (correct) {
+        level++;
+        numberCount++;
+
+        result.style.color = "green";
+        result.textContent = "Correct! Level Up!";
+    } else {
+        level = Math.max(1, level - 1);
+        numberCount = Math.max(1, numberCount - 1);
+
+        result.style.color = "red";
+        result.textContent = "Wrong Answer! Level Decreased!";
+    }
+
+    updateLevel();
+
+    startBtn.hidden = false;
+    startBtn.textContent = "Next Level";
+}
+
+startBtn.addEventListener("click", startGame);
+
+document.getElementById("submitBtn")
+    .addEventListener("click", checkAnswer);
+
+updateLevel();
+</script>
+
+</body>
+</html>
